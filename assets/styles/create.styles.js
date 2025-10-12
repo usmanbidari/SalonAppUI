@@ -11,7 +11,7 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    padding: 20,
+    padding: 10,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
   },
@@ -159,4 +159,8 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  map: {
+    width: '100%',
+    height: '100%',
+  }
 });

@@ -1,7 +1,7 @@
-{
+export default ({ config }) => ({
   "expo": {
-    "name": "mobile",
-    "slug": "mobile",
+    "name": "SiteEstimator",
+    "slug": "ssiteestimator",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -9,14 +9,19 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.usmanbidari.mobile",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "package": "com.site.site"
     },
     "web": {
       "bundler": "metro",
@@ -37,6 +42,15 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {},
+      clerkPublishableKey: process.env.CLERK_PUBLISHABLE_KEY, 
+      "eas": {
+        "projectId": "eb0bab1b-4d90-4b07-b112-d2774fbb21c5"
+      }
+    },
+    "owner": "usmanbidari"
   }
 }
+)

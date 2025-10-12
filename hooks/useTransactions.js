@@ -4,20 +4,21 @@ import { useCallback,useState } from "react";
  const API_URL="https://siteestimatorapi.onrender.com/api";
 //const API_URL="http://localhost:5001/api";
 
-export const useTransactions=(userId)=>{
+export const useTransactions=(userId,projectid)=>{
     const [transactions,setTransactions]=useState([]);
+    const [projectlist,setprojectlist]=useState([]);
     const [summary, setSummary] = useState({
         balance: 0,
         income: 0,
         expenses: 0,
     });
 
-    const [isLoading, setIsLoading]=useState(true);
+    const [isLoading, setIsLoading]=useState(false);
 
     //useCallback is used for performance reasons, it will memoize the function 
     const fetchTransactions=useCallback(async()=>{
         try{
-            const response=await fetch(`${API_URL}/transactions/${userId}`);
+            const response=await fetch(`${API_URL}/transactions/${userId}/projectlist/${projectid}`);
             const data=await response.json();
             setTransactions(data);
 
@@ -29,7 +30,7 @@ export const useTransactions=(userId)=>{
 
     const fetchSummary = useCallback(async () => {
     try {
-      const response = await fetch(`${API_URL}/transactions/summary/${userId}`);
+      const response = await fetch(`${API_URL}/transactions/summary/${userId}/projectlist/${projectid}`);
       const data = await response.json();
       setSummary(data);
     } catch (error) {
@@ -37,9 +38,37 @@ export const useTransactions=(userId)=>{
     }
   }, [userId]);
 
-  const loadData = useCallback(async () => {
+  // const loadData = useCallback(async () => {
+  //   if (!userId) return;
+
+  //   setIsLoading(true);
+  //   try {
+  //     // can be run in parallel
+  //     await Promise.all([fetchTransactions(), fetchSummary()]);
+  //   } catch (error) {
+  //     console.error("Error loading data:", error);
+  //   } finally {
+  //     setIsLoading(false);
+  //   }
+  // }, [fetchTransactions, fetchSummary, userId]);
+
+    const loadData = useCallback(async () => {
     if (!userId) return;
 
+    setIsLoading(true);
+    try {
+      // can be run in parallel
+      await Promise.all([fetchProjects()]);
+    } catch (error) {
+      console.error("Error loading data:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [fetchProjects, userId]);
+
+ const loadTransactionData = useCallback(async () => {
+    if (!userId) return;
+console.log("ss");
     setIsLoading(true);
     try {
       // can be run in parallel
@@ -49,7 +78,7 @@ export const useTransactions=(userId)=>{
     } finally {
       setIsLoading(false);
     }
-  }, [fetchTransactions, fetchSummary, userId]);
+  }, [fetchTransactions, , fetchSummary(),userId]);
 
    const deleteTransaction = async (id) => {
     try {
@@ -65,5 +94,19 @@ export const useTransactions=(userId)=>{
     }
   };
 
-return { transactions, summary, isLoading, loadData, deleteTransaction };
+      const fetchProjects=useCallback(async()=>{
+        try{
+            const response=await fetch(`${API_URL}/transactions/project/${userId}`);
+            const data=await response.json();
+            setprojectlist(data);
+console.log(data);
+        }
+        catch(error){
+            console.error("Error fetching transactions:", error);
+        }  finally {
+      setIsLoading(true);
+    }
+    },[userId]);
+
+return { transactions, summary, isLoading, loadData, deleteTransaction,projectlist,loadTransactionData };
 };

@@ -51,12 +51,61 @@ const oceanTheme = {
   shadow: "#000000",
 };
 
+const sunsetTheme = {
+  primary: "#FF7E67",
+  background: "#FFF3F0",
+  text: "#2C1810",
+  border: "#FFD5CC",
+  white: "#FFFFFF",
+  textLight: "#FFA494",
+  card: "#FFFFFF",
+  shadow: "#000000",
+};
+
+const mintTheme = {
+  primary: "#00B5B5",
+  background: "#E8F6F6",
+  text: "#006666",
+  border: "#B2E8E8",
+  white: "#FFFFFF",
+  textLight: "#66D9D9",
+  card: "#FFFFFF",
+  shadow: "#000000",
+};
+
+const midnightTheme = {
+  primary: "#2C3E50",
+  background: "#F4F6F7",
+  text: "#1A2530",
+  border: "#D5D8DC",
+  white: "#FFFFFF",
+  textLight: "#7F8C8D",
+  card: "#FFFFFF",
+  shadow: "#000000",
+};
+
+const roseGoldTheme = {
+  primary: "#E0BFB8",
+  background: "#FDF6F5",
+  text: "#4A3B38",
+  border: "#F2D9D5",
+  white: "#FFFFFF",
+  textLight: "#C9A9A6",
+  card: "#FFFFFF",
+  shadow: "#000000",
+};
+
 export const THEMES = {
   coffee: coffeeTheme,
   forest: forestTheme,
   purple: purpleTheme,
   ocean: oceanTheme,
+  sunset: sunsetTheme,
+  mint: mintTheme,
+  midnight: midnightTheme,
+  roseGold: roseGoldTheme,
 };
+
 
 // 👇 change this to switch theme
 export const COLORS = THEMES.coffee;

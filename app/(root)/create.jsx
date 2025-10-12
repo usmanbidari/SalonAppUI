@@ -1,4 +1,3 @@
-
 import {
   View,
   Text,
@@ -15,16 +14,18 @@ import { API_URL } from "../../constants/api";
 import { styles } from "../../assets/styles/create.styles";
 import { COLORS } from "../../constants/colors";
 import { Ionicons } from "@expo/vector-icons";
+import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
+import { useLocalSearchParams } from 'expo-router';
 
-const CATEGORIES = [
-  { id: "food", name: "Food & Drinks", icon: "fast-food" },
-  { id: "shopping", name: "Shopping", icon: "cart" },
-  { id: "transportation", name: "Transportation", icon: "car" },
-  { id: "entertainment", name: "Entertainment", icon: "film" },
-  { id: "bills", name: "Bills", icon: "receipt" },
-  { id: "income", name: "Income", icon: "cash" },
-  { id: "other", name: "Other", icon: "ellipsis-horizontal" },
-];
+// const CATEGORIES = [
+//   { id: "food", name: "Food & Drinks", icon: "fast-food" },
+//   { id: "shopping", name: "Shopping", icon: "cart" },
+//   { id: "transportation", name: "Transportation", icon: "car" },
+//   { id: "entertainment", name: "Entertainment", icon: "film" },
+//   { id: "bills", name: "Bills", icon: "receipt" },
+//   { id: "income", name: "Income", icon: "cash" },
+//   { id: "other", name: "Other", icon: "ellipsis-horizontal" },
+// ];
 
 const CreateScreen = () => {
   const router = useRouter();
@@ -32,10 +33,14 @@ const CreateScreen = () => {
 
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("");
+  //const [selectedCategory, setSelectedCategory] = useState("");
   const [isExpense, setIsExpense] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
+  // Use the hook to get the parameters object
+  const params = useLocalSearchParams();
 
+  // Destructure the values you passed
+  const { projectid } = params; 
   const handleCreate = async () => {
     // validations
     if (!title.trim()) return Alert.alert("Error", "Please enter a transaction title");
@@ -44,7 +49,7 @@ const CreateScreen = () => {
       return;
     }
 
-    if (!selectedCategory) return Alert.alert("Error", "Please select a category");
+    //if (!selectedCategory) return Alert.alert("Error", "Please select a category");
 
     setIsLoading(true);
     try {
@@ -62,7 +67,8 @@ const CreateScreen = () => {
           user_id: user.id,
           title,
           amount: formattedAmount,
-          category: selectedCategory,
+          category: "",
+          projectid:projectid
         }),
       });
 
@@ -83,128 +89,135 @@ const CreateScreen = () => {
   };
 
   return (
-    <View style={styles.container}>
-      {/* HEADER */}
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-          <Ionicons name="arrow-back" size={24} color={COLORS.text} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>New Transaction</Text>
-        <TouchableOpacity
-          style={[styles.saveButtonContainer, isLoading && styles.saveButtonDisabled]}
-          onPress={handleCreate}
-          disabled={isLoading}
-        >
-          <Text style={styles.saveButton}>{isLoading ? "Saving..." : "Save"}</Text>
-          {!isLoading && <Ionicons name="checkmark" size={18} color={COLORS.primary} />}
-        </TouchableOpacity>
-      </View>
-
-      <View style={styles.card}>
-        <View style={styles.typeSelector}>
-          {/* EXPENSE SELECTOR */}
-          <TouchableOpacity
-            style={[styles.typeButton, isExpense && styles.typeButtonActive]}
-            onPress={() => setIsExpense(true)}
-          >
-            <Ionicons
-              name="arrow-down-circle"
-              size={22}
-              color={isExpense ? COLORS.white : COLORS.expense}
-              style={styles.typeIcon}
-            />
-            <Text style={[styles.typeButtonText, isExpense && styles.typeButtonTextActive]}>
-              Expense
-            </Text>
+    <KeyboardAwareScrollView
+      style={{ flex: 1 }}
+      contentContainerStyle={{ flexGrow: 1 }}
+      enableOnAndroid={true}
+      enableAutomaticScroll={true}
+    >
+      <View style={styles.container}>
+        {/* HEADER */}
+        <View style={styles.header}>
+          <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+            <Ionicons name="arrow-back" size={24} color={COLORS.text} />
           </TouchableOpacity>
-
-          {/* INCOME SELECTOR */}
+          <Text style={styles.headerTitle}>New Transaction</Text>
           <TouchableOpacity
-            style={[styles.typeButton, !isExpense && styles.typeButtonActive]}
-            onPress={() => setIsExpense(false)}
+            style={[styles.saveButtonContainer, isLoading && styles.saveButtonDisabled]}
+            onPress={handleCreate}
+            disabled={isLoading}
           >
-            <Ionicons
-              name="arrow-up-circle"
-              size={22}
-              color={!isExpense ? COLORS.white : COLORS.income}
-              style={styles.typeIcon}
-            />
-            <Text style={[styles.typeButtonText, !isExpense && styles.typeButtonTextActive]}>
-              Income
-            </Text>
+            <Text style={styles.saveButton}>{isLoading ? "Saving..." : "Save"}</Text>
+            {!isLoading && <Ionicons name="checkmark" size={18} color={COLORS.primary} />}
           </TouchableOpacity>
         </View>
 
-        {/* AMOUNT CONTAINER */}
-        <View style={styles.amountContainer}>
-          <Text style={styles.currencySymbol}>$</Text>
-          <TextInput
-            style={styles.amountInput}
-            placeholder="0.00"
-            placeholderTextColor={COLORS.textLight}
-            value={amount}
-            onChangeText={setAmount}
-            keyboardType="numeric"
-          />
-        </View>
-
-        {/* INPUT CONTAINER */}
-        <View style={styles.inputContainer}>
-          <Ionicons
-            name="create-outline"
-            size={22}
-            color={COLORS.textLight}
-            style={styles.inputIcon}
-          />
-          <TextInput
-            style={styles.input}
-            placeholder="Transaction Title"
-            placeholderTextColor={COLORS.textLight}
-            value={title}
-            onChangeText={setTitle}
-          />
-        </View>
-
-        {/* TITLE */}
-        <Text style={styles.sectionTitle}>
-          <Ionicons name="pricetag-outline" size={16} color={COLORS.text} /> Category
-        </Text>
-
-        <View style={styles.categoryGrid}>
-          {CATEGORIES.map((category) => (
+        <View style={styles.card}>
+          <View style={styles.typeSelector}>
+            {/* EXPENSE SELECTOR */}
             <TouchableOpacity
-              key={category.id}
-              style={[
-                styles.categoryButton,
-                selectedCategory === category.name && styles.categoryButtonActive,
-              ]}
-              onPress={() => setSelectedCategory(category.name)}
+              style={[styles.typeButton, isExpense && styles.typeButtonActive]}
+              onPress={() => setIsExpense(true)}
             >
               <Ionicons
-                name={category.icon}
-                size={20}
-                color={selectedCategory === category.name ? COLORS.white : COLORS.text}
-                style={styles.categoryIcon}
+                name="arrow-down-circle"
+                size={22}
+                color={isExpense ? COLORS.white : COLORS.expense}
+                style={styles.typeIcon}
               />
-              <Text
-                style={[
-                  styles.categoryButtonText,
-                  selectedCategory === category.name && styles.categoryButtonTextActive,
-                ]}
-              >
-                {category.name}
+              <Text style={[styles.typeButtonText, isExpense && styles.typeButtonTextActive]}>
+                Expense
               </Text>
             </TouchableOpacity>
-          ))}
-        </View>
-      </View>
 
-      {isLoading && (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={COLORS.primary} />
+            {/* INCOME SELECTOR */}
+            <TouchableOpacity
+              style={[styles.typeButton, !isExpense && styles.typeButtonActive]}
+              onPress={() => setIsExpense(false)}
+            >
+              <Ionicons
+                name="arrow-up-circle"
+                size={22}
+                color={!isExpense ? COLORS.white : COLORS.income}
+                style={styles.typeIcon}
+              />
+              <Text style={[styles.typeButtonText, !isExpense && styles.typeButtonTextActive]}>
+                Income
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* AMOUNT CONTAINER */}
+          <View style={styles.amountContainer}>
+            <Text style={styles.currencySymbol}>₹</Text>
+            <TextInput
+              style={styles.amountInput}
+              placeholder="0.00"
+              placeholderTextColor={COLORS.textLight}
+              value={amount}
+              onChangeText={setAmount}
+              keyboardType="numeric"
+            />
+          </View>
+
+          {/* INPUT CONTAINER */}
+          <View style={styles.inputContainer}>
+            <Ionicons
+              name="create-outline"
+              size={22}
+              color={COLORS.textLight}
+              style={styles.inputIcon}
+            />
+            <TextInput
+              style={styles.input}
+              placeholder="Transaction Title"
+              placeholderTextColor={COLORS.textLight}
+              value={title}
+              onChangeText={setTitle}
+            />
+          </View>
+
+          {/* TITLE
+          <Text style={styles.sectionTitle}>
+            <Ionicons name="pricetag-outline" size={16} color={COLORS.text} /> Category
+          </Text>
+
+          <View style={styles.categoryGrid}>
+            {CATEGORIES.map((category) => (
+              <TouchableOpacity
+                key={category.id}
+                style={[
+                  styles.categoryButton,
+                  selectedCategory === category.name && styles.categoryButtonActive,
+                ]}
+                onPress={() => setSelectedCategory(category.name)}
+              >
+                <Ionicons
+                  name={category.icon}
+                  size={20}
+                  color={selectedCategory === category.name ? COLORS.white : COLORS.text}
+                  style={styles.categoryIcon}
+                />
+                <Text
+                  style={[
+                    styles.categoryButtonText,
+                    selectedCategory === category.name && styles.categoryButtonTextActive,
+                  ]}
+                >
+                  {category.name}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View> */}
         </View>
-      )}
-    </View>
+
+        {isLoading && (
+          <View style={styles.loadingContainer}>
+            <ActivityIndicator size="large" color={COLORS.primary} />
+          </View>
+        )}
+      </View>
+    </KeyboardAwareScrollView>
   );
 };
 export default CreateScreen;
