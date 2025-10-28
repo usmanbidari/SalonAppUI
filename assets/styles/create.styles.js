@@ -162,5 +162,10 @@ export const styles = StyleSheet.create({
   map: {
     width: '100%',
     height: '100%',
-  }
+  },
+  newCategoryButtonContainer: {
+        alignSelf: 'flex-end', // Aligns the button to the right side of its parent
+        marginRight: 15,       // Add some margin to pull it away from the edge
+        marginBottom: 10,
+    }
 });

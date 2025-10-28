@@ -13,11 +13,16 @@ export default ({ config }) => ({
       "bundleIdentifier": "com.usmanbidari.mobile",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
-      }
+      },
+      "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain", // or 'cover'
+      "backgroundColor": "#1A1A1A" // The background color of the screen
+    },
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "foregroundImage": "./assets/images/icon.png",
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,

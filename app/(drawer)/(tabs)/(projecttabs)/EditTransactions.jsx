@@ -1,50 +1,61 @@
 import { Alert,View, Text, TouchableOpacity, TextInput } from 'react-native';
 import { useRouter } from "expo-router";
+import { useState, useEffect } from "react"; // Import useEffect
 import { useUser } from "@clerk/clerk-expo";
-import { useState } from "react";
-import { API_URL } from "../../constants/api";
-import { styles } from "../../assets/styles/create.styles";
-import { COLORS } from "../../constants/colors";
+import { API_URL } from "../../../../constants/api";
+import { styles } from "../../../../assets/styles/create.styles";
+import { COLORS } from "../../../../constants/colors";
 import { Ionicons } from "@expo/vector-icons";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { useLocalSearchParams } from 'expo-router';
+import { useTransactions } from "../../../../hooks/useTransactions";
 
-// const CATEGORIES = [
-//   { id: "food", name: "Food & Drinks", icon: "fast-food" },
-//   { id: "shopping", name: "Shopping", icon: "cart" },
-//   { id: "transportation", name: "Transportation", icon: "car" },
-//   { id: "entertainment", name: "Entertainment", icon: "film" },
-//   { id: "bills", name: "Bills", icon: "receipt" },
-//   { id: "income", name: "Income", icon: "cash" },
-//   { id: "other", name: "Other", icon: "ellipsis-horizontal" },
-// ];
 
-const EditTransactionScreen = () => {
+const EditTransactionScreen = () => {   
     const router = useRouter();
+    const {user}=useUser();
     const [isLoading, setIsLoading] = useState(false);
-    // const [title, setTitle] = useState("");
-    //const [amount, setAmount] = useState("");
-    // const [selectedCategory, setSelectedCategory] = useState("");
    
  // Use the hook to get the parameters object
   const params = useLocalSearchParams();
 
   // Destructure the values you passed
-  const { titlename,amountedit,category, id } = params; 
+  const { titlename,amountedit,category, id, projectid } = params; 
+  
+   const { transactions,loadTransactionData } = useTransactions(
+        user.id,projectid
+      );
+
+
   var [isExpense, setIsExpense] = useState(true);
   const [title, setTitle] = useState(titlename);
   const [amount, setAmount] = useState(amountedit);
- // const [selectedCategory, setSelectedCategory] = useState(category);
-   
-  isExpense = amount>0 ?false:true;
-  const formattedAmount = isExpense
-        ? -Math.abs(parseFloat(amount))
-        : Math.abs(parseFloat(amount));
+ 
+    // Use useEffect to update isExpense when amountedit changes
+    useEffect(() => {
+      // Ensure amountedit is a number before comparison
+      if (amountedit !== undefined) {
+        const parsedAmount = parseFloat(amountedit);
+        if (!isNaN(parsedAmount)) {
+          setIsExpense(parsedAmount <= 0);
+        }        
+       setAmount(String(Math.abs(parsedAmount))); 
+      }
+      setTitle(titlename);
+    }, [amountedit,titlename]); // This effect runs whenever amountedit changes
 
     const handleCreate = async () => {
 
         setIsLoading(true);
         try {
+
+             const parsedAmount = parseFloat(amount);
+            if (isNaN(parsedAmount)) {
+                Alert.alert("Error", "Please enter a valid amount");
+                return;
+            }
+
+            const formattedAmount = isExpense ? -Math.abs(parsedAmount) : Math.abs(parsedAmount);
 
             const response = await fetch(`${API_URL}/transactions/Updatetrans`, {
               method: "POST",
@@ -61,12 +72,12 @@ const EditTransactionScreen = () => {
 
             if (!response.ok) {
               const errorData = await response.json();
-              console.log(errorData);
               throw new Error(errorData.error || "Failed to create transaction");
             }
 
             Alert.alert("Success", "Transaction updated successfully");
             router.back();
+            loadTransactionData();
         } catch (error) {
             Alert.alert("Error", error.message || "Failed to update transaction");
             console.error("Error updating transaction:", error);
@@ -165,38 +176,6 @@ const EditTransactionScreen = () => {
                         />
                     </View>
 
-                    {/* TITLE
-                    <Text style={styles.sectionTitle}>
-                        <Ionicons name="pricetag-outline" size={16} color={COLORS.text} /> Category
-                    </Text>
-
-                    <View style={styles.categoryGrid}>
-                        {CATEGORIES.map((category) => (
-                            <TouchableOpacity
-                                key={category.id}
-                                style={[
-                                    styles.categoryButton,
-                                    selectedCategory === category.name && styles.categoryButtonActive,
-                                ]}
-                                onPress={() => setSelectedCategory(category.name)}
-                            >
-                                <Ionicons
-                                    name={category.icon}
-                                    size={20}
-                                    color={selectedCategory === category.name ? COLORS.white : COLORS.text}
-                                    style={styles.categoryIcon}
-                                />
-                                <Text
-                                    style={[
-                                        styles.categoryButtonText,
-                                        selectedCategory === category.name && styles.categoryButtonTextActive,
-                                    ]}
-                                >
-                                    {category.name}
-                                </Text>
-                            </TouchableOpacity>
-                        ))}
-                    </View> */}
                 </View>
 
 

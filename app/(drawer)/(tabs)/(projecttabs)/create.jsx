@@ -10,22 +10,12 @@ import {
 import { useRouter } from "expo-router";
 import { useUser } from "@clerk/clerk-expo";
 import { useState } from "react";
-import { API_URL } from "../../constants/api";
-import { styles } from "../../assets/styles/create.styles";
-import { COLORS } from "../../constants/colors";
+import { API_URL } from "../../../../constants/api";
+import { styles } from "../../../../assets/styles/create.styles";
+import { COLORS } from "../../../../constants/colors";
 import { Ionicons } from "@expo/vector-icons";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { useLocalSearchParams } from 'expo-router';
-
-// const CATEGORIES = [
-//   { id: "food", name: "Food & Drinks", icon: "fast-food" },
-//   { id: "shopping", name: "Shopping", icon: "cart" },
-//   { id: "transportation", name: "Transportation", icon: "car" },
-//   { id: "entertainment", name: "Entertainment", icon: "film" },
-//   { id: "bills", name: "Bills", icon: "receipt" },
-//   { id: "income", name: "Income", icon: "cash" },
-//   { id: "other", name: "Other", icon: "ellipsis-horizontal" },
-// ];
 
 const CreateScreen = () => {
   const router = useRouter();
@@ -76,10 +66,18 @@ const CreateScreen = () => {
         const errorData = await response.json();
         console.log(errorData);
         throw new Error(errorData.error || "Failed to create transaction");
-      }
-
-      Alert.alert("Success", "Transaction created successfully");
-      router.back();
+      }else {
+        setIsLoading(true);
+        setTimeout(() => {
+            setTitle('');
+            setAmount('');
+            setIsExpense(true); // Reset to default type
+            setIsLoading(false);
+            Alert.alert('Success', 'Transaction saved successfully!', [
+                { text: "OK", onPress: () => router.back() }
+            ]);
+        }, 1000);
+                  }
     } catch (error) {
       Alert.alert("Error", error.message || "Failed to create transaction");
       console.error("Error creating transaction:", error);

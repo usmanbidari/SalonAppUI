@@ -19,7 +19,8 @@ export const TransactionItem = ({ item, onDelete }) => {
               titlename: item.title,
               amountedit:item.amount,
               category:item.category,
-              id:item.id
+              id:item.id,
+              projectid:item.projectid
             }
           })}
         >

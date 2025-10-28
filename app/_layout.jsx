@@ -1,10 +1,11 @@
-import { Slot } from "expo-router";
+import { Slot, Stack } from "expo-router";
 import { ClerkProvider } from "@clerk/clerk-expo";
 import SafeScreen from "@/components/SafeScreen";
-import { StatusBar } from "expo-status-bar";
+// import { StatusBar } from "expo-status-bar";
 import { tokenCache } from '@clerk/clerk-expo/token-cache';
 import Constants from 'expo-constants';
-
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { Drawer } from "expo-router/drawer";
 
 // Read the key from the 'extra' field of the Expo config
 const CLERK_PUBLISHABLE_KEY = Constants.expoConfig?.extra?.clerkPublishableKey;
@@ -15,12 +16,17 @@ if (!CLERK_PUBLISHABLE_KEY) {
 }
 export default function RootLayout() {
   return (
-      // <ClerkProvider tokenCache={tokenCache}>
-        <ClerkProvider publishableKey={CLERK_PUBLISHABLE_KEY}>
-      <SafeScreen>
-        <Slot />
-      </SafeScreen>
-      <StatusBar style="dark" />
+
+    //  <ClerkProvider tokenCache={tokenCache}>
+
+    <ClerkProvider publishableKey={CLERK_PUBLISHABLE_KEY} tokenCache={tokenCache}>
+      <GestureHandlerRootView style={{ flex: 1 }} >
+        <Stack>
+          <Stack.Screen name="(drawer)" options={{ headerShown: false }} />
+        </Stack>
+      </GestureHandlerRootView>
+      {/* <StatusBar style="dark" />
+            </SafeScreen> */}
     </ClerkProvider>
   )
 }

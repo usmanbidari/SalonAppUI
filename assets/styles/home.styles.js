@@ -17,7 +17,7 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 20,
     paddingHorizontal: 0,
-    paddingVertical: 12,
+    paddingVertical: 0,
   },
   headerLeft: {
     flex: 1,
@@ -40,6 +40,7 @@ export const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "600",
     color: COLORS.text,
+    paddingLeft:0,
   },
   headerRight: {
     flexDirection: "row",
@@ -260,5 +261,19 @@ export const styles = StyleSheet.create({
   },
   transactionsListContent: {
     paddingBottom: 20,
+  },
+  transactionSubtitle: {
+    fontSize: 10, // Make the font size smaller
+    color: '#313131ff', // Use a lighter color for less prominence
+    fontWeight: '400', // Reduce the font weight
+    marginTop: 2, // Optional: Add a little spacing
+  },
+  floorStageContainer: {
+    flex: 0.8, // Takes a smaller portion of the width
+    justifyContent: 'center',
+    marginRight: 8, // Add a slight gap between the columns
+  },
+  materialQuantityContainer: {
+    flex: 1.5, // Takes a larger portion of the width, pushing the content left
   },
 });

@@ -1,26 +1,18 @@
-import { SignedIn, SignedOut, useUser } from '@clerk/clerk-expo'
+import { useUser } from '@clerk/clerk-expo'
 import { Link, useRouter } from 'expo-router'
 import { Alert, FlatList, Image, TouchableOpacity, RefreshControl, Text, View } from 'react-native'
 import { SignOutButton } from '@/components/SignOutButton'
-import { useTransactions } from "../../hooks/useTransactions";
+import { useTransactions } from "../../../../hooks/useTransactions";
 import { useEffect, useState } from 'react'
 import PageLoader from '@/components/PageLoader';
-import { styles } from '../../assets/styles/home.styles';
+import { styles } from '../../../../assets/styles/home.styles';
 import { Ionicons } from "@expo/vector-icons";
 import { BalanceCard } from '@/components/BalanceCard';
 import { TransactionItem } from "@/components/TransactionItem";
 import NoTransactionsFound from "@/components/NoTransactionsFound";
 import { useLocalSearchParams } from 'expo-router';
-
-// const CATEGORIES = [
-//   { id: "food", name: "Food & Drinks", icon: "fast-food" },
-//   { id: "shopping", name: "Shopping", icon: "cart" },
-//   { id: "transportation", name: "Transportation", icon: "car" },
-//   { id: "entertainment", name: "Entertainment", icon: "film" },
-//   { id: "bills", name: "Bills", icon: "receipt" },
-//   { id: "income", name: "Income", icon: "cash" },
-//   { id: "other", name: "Other", icon: "ellipsis-horizontal" },
-// ];
+import { COLORS } from "../../../../constants/colors";
+import useAppState from '../../../../store/useAppState';
 
 export const transactionlistscreen=({item})=>{
 const router=useRouter();
@@ -35,12 +27,18 @@ const {user}=useUser();
  const { transactions, summary, deleteTransaction,loadTransactionData } = useTransactions(
     user.id,projectid
   );
- const [title, setTitle] = useState("");
-  const [address, setAddress] = useState("");
-   const [floors, setFloors] = useState("");
-  //const [selectedCategory, setSelectedCategory] = useState("");
-  const [isExpense, setIsExpense] = useState(true);
-  const [isLoading, setIsLoading] = useState(true);
+
+const setProjectId = useAppState((state) => state.setProjectId); 
+
+  useEffect(() => {
+    if (projectid) {
+      setProjectId(projectid);
+    }    
+    // Also call loadTransactionData here, as it depends on projectid
+    loadTransactionData(); 
+    
+  }, [user.id,projectid]); 
+  
   const [refreshing, setRefreshing] = useState(false);
 
   const onRefresh = async () => {
@@ -49,18 +47,28 @@ const {user}=useUser();
     setRefreshing(false);
   };
 
-    useEffect(() => {
-        loadTransactionData();
-  }, [projectid]);
 
   // if (isLoading && !refreshing) return <PageLoader />;
-//console.log(summary);
-    const handleDelete = (id) => {
-    Alert.alert("Delete Transaction", "Are you sure you want to delete this transaction?", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Delete", style: "destructive", onPress: () => deleteTransaction(id) },
-    ]);
-  };
+const handleDelete = (id) => {
+        Alert.alert("Delete Transaction", "Are you sure you want to delete this transaction?", [
+            { text: "Cancel", style: "cancel" },
+            { 
+                text: "Delete", 
+                style: "destructive", 
+                onPress: async () => {
+                    // 1. Execute the deletion
+                    const success = await deleteTransaction(id);
+                    
+                    // 2. If deletion was successful, reload the data to update the UI
+                    if (success) { 
+                        // Note: Assuming deleteTransaction returns a boolean or similar indicator of success.
+                        // If it throws an error on failure, the try/catch in useTransactions handles it.
+                        await loadTransactionData(); 
+                    }
+                } 
+            },
+        ]);
+    };
   return (
    
     <View style={styles.container}>
@@ -69,10 +77,9 @@ const {user}=useUser();
           <View style={styles.header}>
             {/* {LEFT} */}
             <View style={styles.headerLeft}>
-              <Image
-                source={require("../../assets/images/logo.png")}
-                style={styles.headerLogo}
-                resizeMode="contain" />
+             <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+                                 <Ionicons name="arrow-back" size={24} color={COLORS.text} />
+                               </TouchableOpacity>
               <View style={styles.welcomeContainer}>
                 <Text style={styles.usernameText}>
                   {projectName}

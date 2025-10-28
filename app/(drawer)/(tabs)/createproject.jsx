@@ -10,9 +10,9 @@ import {
 import { useRouter } from "expo-router";
 import { useUser } from "@clerk/clerk-expo";
 import { useState } from "react";
-import { API_URL } from "../../constants/api";
-import { styles } from "../../assets/styles/create.styles";
-import { COLORS } from "../../constants/colors";
+import { API_URL } from "../../../constants/api";
+import { styles } from "../../../assets/styles/create.styles";
+import { COLORS } from "../../../constants/colors";
 import { Ionicons } from "@expo/vector-icons";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import { Label } from "@react-navigation/elements";
@@ -41,13 +41,7 @@ const {user}=useUser();
    const handleCreate = async () => {
     // validations
     if (!title.trim()) return Alert.alert("Error", "Please enter a project title");
-    // if (!amount || isNaN(parseFloat(amount)) || parseFloat(amount) <= 0) {
-    //   Alert.alert("Error", "Please enter a valid amount");
-    //   return;
-    // }
-
-
-    setIsLoading(true);
+  setIsLoading(true);
     try {
       // Format the amount (negative for expenses, positive for income)
 console.log(JSON.stringify({
@@ -98,7 +92,7 @@ console.log(JSON.stringify({
                   <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
                     <Ionicons name="arrow-back" size={24} color={COLORS.text} />
                   </TouchableOpacity>
-                  <Text style={styles.headerTitle}>New Transaction</Text>
+                  <Text style={styles.headerTitle}>New Project</Text>
                   <TouchableOpacity
                     style={[styles.saveButtonContainer, isLoading && styles.saveButtonDisabled]}
                     onPress={handleCreate}

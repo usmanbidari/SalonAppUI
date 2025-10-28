@@ -2,20 +2,21 @@ import { useUser } from '@clerk/clerk-expo'
 import { useRouter } from 'expo-router'
 import { Alert, FlatList, Image, TouchableOpacity, RefreshControl, Text, View } from 'react-native'
 import { SignOutButton } from '@/components/SignOutButton'
-import { useTransactions } from "../../hooks/useTransactions";
+import { useTransactions } from "../../../hooks/useTransactions";
 import { useEffect, useState } from 'react'
 import PageLoader from '@/components/PageLoader';
-import { styles } from '../../assets/styles/home.styles';
+import { styles } from '../../../assets/styles/home.styles';
 import { Ionicons } from "@expo/vector-icons";
 import NoTransactionsFound from "@/components/NoTransactionsFound";
 import { ProjectListItems } from "@/components/ProjectListItems";
+import { useNavigation } from '@react-navigation/native';
 
 export default function Page() {
   const { user } = useUser()
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
-
-  const { transactions, summary, isLoading, loadData, deleteTransaction,projectlist } = useTransactions(
+const navigation = useNavigation();
+  const { transactions, summary, isLoading, loadData, deleteTransaction, projectlist } = useTransactions(
     user.id
   );
 
@@ -45,8 +46,14 @@ export default function Page() {
           <View style={styles.header}>
             {/* {LEFT} */}
             <View style={styles.headerLeft}>
+              <TouchableOpacity 
+                            style={styles.menuButton} // You may need to define this style
+                            onPress={() => navigation.toggleDrawer()}
+                        >
+                            <Ionicons name="menu" size={28} color="#000" />
+                        </TouchableOpacity>
               <Image
-                source={require("../../assets/images/logo.png")}
+                source={require("../../../assets/images/logo.png")}
                 style={styles.headerLogo}
                 resizeMode="contain" />
               <View style={styles.welcomeContainer}>
