@@ -1,7 +1,7 @@
 export default ({ config }) => ({
   "expo": {
-    "name": "SiteEstimator",
-    "slug": "ssiteestimator",
+    "name": "SanSalonSpa",
+    "slug": "ssansalonspa",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -15,33 +15,35 @@ export default ({ config }) => ({
         "ITSAppUsesNonExemptEncryption": false
       },
       "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain", // or 'cover'
-      "backgroundColor": "#1A1A1A" // The background color of the screen
-    },
+        "image": "./assets/images/splash-icon.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#1A1A1A"
+      }
     },
     "android": {
+      "package": "com.usmanbidari.mobile",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/icon.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true,
-      "package": "com.site.site"
+      "edgeToEdgeEnabled": true
     },
     "web": {
       "bundler": "metro",
       "output": "static",
       "favicon": "./assets/images/favicon.png"
     },
-    "plugins": [
+"plugins": [
       "expo-router",
+      "expo-font",
+      "expo-secure-store",
+      "expo-web-browser",
       [
         "expo-splash-screen",
         {
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "backgroundColor": "#1A1A1A"
         }
       ]
     ],
@@ -50,12 +52,10 @@ export default ({ config }) => ({
     },
     "extra": {
       "router": {},
-      clerkPublishableKey: process.env.CLERK_PUBLISHABLE_KEY, 
       "eas": {
-        "projectId": "eb0bab1b-4d90-4b07-b112-d2774fbb21c5"
+        "projectId": "8dd95d5f-c154-4527-8bf2-2f5141748018"
       }
     },
     "owner": "usmanbidari"
   }
-}
-)
+})

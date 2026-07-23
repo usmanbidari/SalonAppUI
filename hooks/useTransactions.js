@@ -2,9 +2,7 @@
 
 import { useCallback,useState } from "react";
 import { Alert } from 'react-native'
-
- const API_URL="https://siteestimatorapi.onrender.com/api";
-//const API_URL="http://localhost:5001/api";
+import { API_URL } from "../constants/api";
 
 export const useTransactions=(userId,projectid,categoryid)=>{
     const [transactions,setTransactions]=useState([]);
@@ -31,6 +29,7 @@ export const useTransactions=(userId,projectid,categoryid)=>{
     //useCallback is used for performance reasons, it will memoize the function 
     const fetchTransactions=useCallback(async()=>{
         try{
+            if (!userId || !projectid) return;
             const response=await fetch(`${API_URL}/transactions/${userId}/projectlist/${projectid}`);
             const data=await response.json();
             setTransactions(data);
@@ -43,6 +42,7 @@ export const useTransactions=(userId,projectid,categoryid)=>{
 
   const fetchSummary = useCallback(async () => {
     try {
+      if (!userId || !projectid) return;
       const response = await fetch(`${API_URL}/transactions/summary/${userId}/projectlist/${projectid}`);
       const data = await response.json();
       setSummary(data);
@@ -209,6 +209,7 @@ export const useTransactions=(userId,projectid,categoryid)=>{
   
   const fetchmaterialTransactionData=useCallback(async()=>{
         try{
+            if (!userId || !projectid) return;
             const response=await fetch(`${API_URL}/transactions/materials/${userId}/materiallist/${projectid}`);
             const data=await response.json();
             setmateriallist(data);
@@ -238,6 +239,7 @@ export const useTransactions=(userId,projectid,categoryid)=>{
   
   const fetchmaterialsummaryData=useCallback(async()=>{
         try{
+          if (!userId || !projectid) return;
           console.log(`${API_URL}/transactions/materialssummary/${userId}/projectlist/${projectid}`);
             const response=await fetch(`${API_URL}/transactions/materialssummary/${userId}/projectlist/${projectid}`);
             const data=await response.json();

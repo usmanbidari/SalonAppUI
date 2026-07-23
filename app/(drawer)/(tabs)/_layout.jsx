@@ -1,88 +1,101 @@
-import { useUser } from "@clerk/clerk-expo";
 import { Ionicons } from "@expo/vector-icons";
 import { DrawerToggleButton } from "@react-navigation/drawer";
 import { Redirect, Tabs } from "expo-router";
-import { Stack } from "expo-router/stack";
-import { GestureHandleRootView } from "react-native-gesture-handler";
-import { Header } from "@react-navigation/elements";
-import { View } from 'react-native';
+import { View, ActivityIndicator } from 'react-native';
 import { styles } from "../../../assets/styles/drawer.styles";
 import { COLORS } from "../../../constants/colors";
-import { useSafeAreaFrame, useSafeAreaInsets } from "react-native-safe-area-context";
-import CustomTransparentHeader from "../../../components/CustomTransparentHeader"; // Import the new component
-import { SafeAreaView } from 'react-native-safe-area-context';
-// import { Provider } from 'react-redux';
-// import { store } from '../../redux/store';
-
+import { useSafeAreaInsets, SafeAreaView } from "react-native-safe-area-context";
+import { useEffect, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export default function Layout() {
-  const { isSignedIn, isLoaded } = useUser();
-  const { top, bottom } = useSafeAreaInsets();
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [isSignedIn, setIsSignedIn] = useState(false);
+  const [userRole, setUserRole] = useState('customer');
+  const { top } = useSafeAreaInsets();
 
-  if (!isLoaded) return null; // this is for a better ux
+  useEffect(() => {
+    const checkSession = async () => {
+      try {
+        const session = await AsyncStorage.getItem("user_session");
+        if (session) {
+          const parsedUser = JSON.parse(session);
+          setIsSignedIn(true);
+
+          // Extract role safely (case-insensitive)
+          const rawRole = parsedUser?.role || parsedUser?.Role || 'customer';
+          setUserRole(String(rawRole).trim().toLowerCase());
+        } else {
+          setIsSignedIn(false);
+        }
+      } catch (error) {
+        console.error("Error checking session:", error);
+        setIsSignedIn(false);
+      } finally {
+        setIsLoaded(true);
+      }
+    };
+
+    checkSession();
+  }, []);
+
+  if (!isLoaded) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: COLORS.background || '#FFF' }}>
+        <ActivityIndicator size="large" color={COLORS.primary} />
+      </View>
+    );
+  }
 
   if (!isSignedIn) return <Redirect href={"/sign-in"} />;
-// Re-using the custom header for clarity, but you can also define it inline.
-function CustomHeaderWithToggle() {
+
+  const isStaff = userRole === 'staff';
+
   return (
-    <SafeAreaView>
-      <View style={{ paddingLeft: 10 }}>
-        <DrawerToggleButton />
-      </View>
-    </SafeAreaView>
-  );
-}
-  return (
-     
-      <View  style={[
-        styles.tabcontainer,
-        { paddingTop: top},
-      ]}>
-   <Tabs tab
-      screenOptions={{
-        headerShown: false,
-        headerTransparent: true,
-         tabBarActiveTintColor: '#4A3428', // Your desired active color
-        tabBarInactiveTintColor: '#727272', // Your desired inactive color
-        tabBarStyle: {
-          height: 80,
-          borderTopLeftRadius: 40,
-          borderTopRightRadius: 40,
-          backgroundColor: COLORS.border,
-        },
-        tabBarLabelStyle: {
-          fontSize: 12,
-          fontWeight: "bold",
-          marginBottom: 10,
-        },
+    <View style={[styles.tabcontainer, { flex: 1 }]}>
+      <Tabs
+        screenOptions={{
+          headerShown: false,
+          headerTransparent: true,
+          tabBarActiveTintColor: '#4A3428',
+          tabBarInactiveTintColor: '#727272',
+          tabBarStyle: {
+            height: 80,
+            borderTopLeftRadius: 40,
+            borderTopRightRadius: 40,
+            backgroundColor: COLORS.border,
+          },
+          tabBarLabelStyle: {
+            fontSize: 12,
+            fontWeight: "bold",
+            marginBottom: 10,
+          },
           tabBarIndicatorStyle: {
-          backgroundColor: COLORS.primary,
-          height: 3,
-        },
-        //  headerLeft: () => <CustomHeaderWithToggle  />,
-        // headerTitle: '',     
-      }}
-      
-    >
-        <Tabs.Screen style={styles.tabcontainer}
-            name="index" options={{
-            title:"Home", 
-            tabBarIcon:({ color, size}) => <Ionicons name="home"  color={color} size={size}></Ionicons>
-          }}
-        >
-        </Tabs.Screen>
+            backgroundColor: COLORS.primary,
+            height: 3,
+          },
+        }}
+      >
         <Tabs.Screen
-            name="profile" options={{
-            title:"Profile", 
-            tabBarIcon:({ color, size}) => <Ionicons name="person"  color={color} size={size}></Ionicons>
-          }}>
-        </Tabs.Screen>
+          name="index"
+          options={{
+            title: "Home",
+            tabBarIcon: ({ color, size }) => <Ionicons name="home" color={color} size={size} />,
+            // Hide Home tab from bottom bar completely when user is Staff
+            href: isStaff ? null : undefined,
+          }}
+        />
+        <Tabs.Screen
+          name="AppointmentManagement"
+          options={{
+            title: "Appointments",
+            tabBarIcon: ({ color, size }) => <Ionicons name="calendar" color={color} size={size} />,
+          }}
+        />
         <Tabs.Screen name="createproject" options={{ href: null }} />
-        {/* <Tabs.Screen name="create" options={{ href: null }} /> */}
-        {/* <Tabs.Screen name="TransactionList"  options={{ href: null }} />
-        <Tabs.Screen name="EditTransactions" options={{ href: null }} /> */}
-        <Tabs.Screen name="(projecttabs)" options={{ href: null }} />
-    </Tabs>
-</View>
+        <Tabs.Screen name="schedule" options={{ href: null }} />
+        <Tabs.Screen name="slot-picker" options={{ href: null }} />
+      </Tabs>
+    </View>
   );
 }

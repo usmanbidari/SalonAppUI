@@ -276,4 +276,40 @@ export const styles = StyleSheet.create({
   materialQuantityContainer: {
     flex: 1.5, // Takes a larger portion of the width, pushing the content left
   },
+  // Add these to home.styles.js
+fixedBottomButton: {
+  position: 'absolute',
+  bottom: 0,
+  left: 0,
+  right: 0,
+  padding: 20,
+  backgroundColor: COLORS.background, // Match your theme background
+},
+nextButton: {
+  backgroundColor: COLORS.primary,
+  paddingVertical: 16,
+  borderRadius: 12,
+  alignItems: 'center',
+},
+nextButtonText: {
+  color: COLORS.white,
+  fontSize: 16,
+  fontWeight: 'bold',
+},
+serviceCard: {
+  flex: 1,
+  aspectRatio: 1, // Creates the square
+  backgroundColor: '#FFF',
+  margin: 6,
+  borderRadius: 16,
+  padding: 12,
+  justifyContent: 'center',
+  alignItems: 'center',
+  borderWidth: 2,
+  borderColor: '#EEE',
+},
+serviceCardSelected: {
+  borderColor: '#4F46E5', // Indigo
+  backgroundColor: '#F5F7FF',
+},
 });

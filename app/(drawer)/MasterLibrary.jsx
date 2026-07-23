@@ -1,4 +1,3 @@
-import { useUser } from '@clerk/clerk-expo'
 import { useRouter } from 'expo-router'
 import { Alert, FlatList, Image, TouchableOpacity, RefreshControl, Text, View } from 'react-native'
 import { SignOutButton } from '@/components/SignOutButton'
@@ -14,18 +13,14 @@ import { SafeAreaView } from 'react-native-safe-area-context'; // Import SafeAre
 
 // --- Static Data for the FlatList ---
 const STATIC_PROJECT_DATA = [
-  { id: '1', name: 'Material Library', icon: "library", path:"" },
-  { id: '2', name: 'Material Category Library', icon: "book", path:"/MasterCategoryLibrary" },
+  { id: '1', name: 'Services', icon: "library", path: "/Services" },
+  { id: '2', name: 'Staff Details', icon: "book", path: "/StaffDetails" },
+  { id: '3', name: 'Package Creation', icon: "book", path: "/PackageCreation" },
 ];
 
 export default function MasterLibrary() {
-  const { user } = useUser()
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
-
-  const { transactions, summary, isLoading, loadData, deleteTransaction, projectlist } = useTransactions(
-    user.id
-  );
 
   const handleDelete = (id) => {
     Alert.alert("Delete Transaction", "Are you sure you want to delete this transaction?", [
